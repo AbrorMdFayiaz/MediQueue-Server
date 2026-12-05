@@ -1,4 +1,4 @@
-const { createRemoteJWKSet, jwtVerify } = require("jose");
+// const { createRemoteJWKSet, jwtVerify } = require("jose");
 require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
@@ -31,6 +31,8 @@ const JWKS = createRemoteJWKSet(
 
 const verifyToken = async (req, res, next) => {
   try {
+        const { jwtVerify, createRemoteJWKSet } =
+      await import("jose");
     const authorizationHeader = req?.headers.authorization;
 
     if (!authorizationHeader) {
@@ -635,27 +637,26 @@ app.post("/tutorSearch", async (req, res) => {
 
 
 
-// module.exports = app; // Vercel uses this
 
 // if (require.main === module) {
-//   app.listen(port, () => console.log(`Listening on ${port}`)); // local only
-// }
-
-
-    console.log("You successfully connected to MongoDB!");
-    app.listen(port, () => {
-      console.log(`Example app listening on port ${port}`);
-
-
-      return client;
-    });
-
-
-
-
-  } catch (err) {
-    console.dir(err);
-  }
+  //   app.listen(port, () => console.log(`Listening on ${port}`)); // local only
+  // }
+  
+  
+  // console.log("You successfully connected to MongoDB!");
+  // app.listen(port, () => {
+  //   console.log(`Example app listening on port ${port}`);
+    
+    
+  //   return client;
+  // });
+  
+  
+  
+  
+} catch (err) {
+  console.dir(err);
+}
 }
 
 
@@ -665,7 +666,10 @@ connectToMongoDB();
 async function disconnectFromMongoDB() {
   await client.close();
 }
-// 
+
+
+
+module.exports = app; // Vercel uses this
 
 
 
@@ -681,15 +685,15 @@ async function disconnectFromMongoDB() {
 
 
 // app.get('/', (req, res) => {
-//   res.send('Hello World!');
-// });
-
-// Respond to a POST request on the root route (/), the application’s home page:
-
-// JavaScript
-// TypeScript
-// app.post('/', (req, res) => {
-//   res.send('Got a POST request');
+  //   res.send('Hello World!');
+  // });
+  
+  // Respond to a POST request on the root route (/), the application’s home page:
+  
+  // JavaScript
+  // TypeScript
+  // app.post('/', (req, res) => {
+    //   res.send('Got a POST request');
 // });
 
 // Respond to a PUT request to the /user route:
