@@ -3,7 +3,7 @@ require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
 const app = express();
-const port = process.env.BASE_URL_PORT || 4000;
+const port = process.env.PORT || process.env.BASE_URL_PORT || 4000;
 require("mongodb");
 
 app.use(cors());
@@ -26,7 +26,7 @@ const client = new MongoClient(process.env.MONGODB_CONNECTION_STRING , {
 
 
 const JWKS = createRemoteJWKSet(
-      new URL('http://localhost:3000/api/auth/jwks')
+      new URL(`${process.env.AUTH_URL}/api/auth/jwks`)
     );
 
 const verifyToken = async (req, res, next) => {
@@ -46,10 +46,9 @@ const verifyToken = async (req, res, next) => {
 
 // 
     const { payload } = await jwtVerify(token, JWKS, {
-      issuer: 'http://localhost:3000', // Should match your JWT issuer, which is the BASE_URL
-      audience: 'http://localhost:3000', // Should match your JWT audience, which is the BASE_URL by default
+      issuer: process.env.AUTH_URL, // Should match your JWT issuer, which is the BASE_URL
+      audience: process.env.AUTH_URL, // Should match your JWT audience, which is the BASE_URL by default
     })
-
 
     req.user = payload;
     next();
@@ -636,7 +635,11 @@ app.post("/tutorSearch", async (req, res) => {
 
 
 
+// module.exports = app; // Vercel uses this
 
+// if (require.main === module) {
+//   app.listen(port, () => console.log(`Listening on ${port}`)); // local only
+// }
 
 
     console.log("You successfully connected to MongoDB!");
