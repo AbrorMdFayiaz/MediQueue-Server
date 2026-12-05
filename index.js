@@ -61,7 +61,7 @@ const verifyToken = async (req, res, next) => {
 
 async function connectToMongoDB() {
   try {
-    // await client.connect();
+    await client.connect();
     const db = client.db('mediQueue')
     const collection = db.collection('tutors')
 
