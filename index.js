@@ -9,6 +9,22 @@ require("mongodb");
 app.use(cors());
 app.use(express.json());
 
+let josePromise;
+const getJose = () => {
+  if (!josePromise) {
+    josePromise = (async () => {
+      const { createRemoteJWKSet, jwtVerify } = await import("jose");
+      const JWKS = createRemoteJWKSet(
+        new URL(`${process.env.AUTH_URL}/api/auth/jwks`)
+      );
+      return { JWKS, jwtVerify };
+    })().catch((err) => {
+      josePromise = null;
+      throw err;
+    });
+  }
+  return josePromise;
+};
 
 
 
@@ -25,14 +41,17 @@ const client = new MongoClient(process.env.MONGODB_CONNECTION_STRING , {
 });
 
 
-const JWKS = createRemoteJWKSet(
-      new URL(`${process.env.AUTH_URL}/api/auth/jwks`)
-    );
+// const JWKS = createRemoteJWKSet(
+//       new URL(`${process.env.AUTH_URL}/api/auth/jwks`)
+//     );
 
 const verifyToken = async (req, res, next) => {
   try {
-        const { jwtVerify, createRemoteJWKSet } =
-      await import("jose");
+
+
+    // await
+        const { JWKS, jwtVerify } = await getJose();
+
     const authorizationHeader = req?.headers.authorization;
 
     if (!authorizationHeader) {
@@ -61,11 +80,23 @@ const verifyToken = async (req, res, next) => {
   }
 };
 
-async function connectToMongoDB() {
+let collection;
+let connectPromise;
+
+app.use(async (req, res, next) => {
   try {
-    await client.connect();
-    const db = client.db('mediQueue')
-    const collection = db.collection('tutors')
+    if (!collection) {
+      connectPromise = connectPromise || client.connect();
+      await connectPromise;
+      collection = client.db("mediQueue").collection("tutors");
+    }
+    next();
+  } catch (err) {
+    connectPromise = null;
+    console.error("MongoDB connection error:", err);
+    res.status(500).json({ message: "Database connection failed" });
+  }
+});
 
 // all routes
 
@@ -653,21 +684,11 @@ app.post("/tutorSearch", async (req, res) => {
   
   
   
-  
-} catch (err) {
-  console.dir(err);
+if (require.main === module) {
+  app.listen(port, () => {
+    console.log(`Server listening on port ${port}`);
+  });
 }
-}
-
-
-connectToMongoDB();
-
-// Call this only when your application terminates
-async function disconnectFromMongoDB() {
-  await client.close();
-}
-
-
 
 module.exports = app; // Vercel uses this
 
