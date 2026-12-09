@@ -307,6 +307,7 @@ app.post("/cancelSession", verifyToken, async (req, res) => {
 
 
 
+
 // 9. booking info - implementation done
 
 // const bookingInfo = await fetch(`http://localhost:4000/bookingInfo/${tutorId}/${studentId}`);
